@@ -1,0 +1,32 @@
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Sistema Operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# PHP
+*.log
+.env
+.env.local
+
+# Dependências
+vendor/
+node_modules/
+
+# Cache
+.cache/
+tmp/
+temp/
+
+# Variaveis de ambiente locais
+config.local.php
+
+# Arquivos de teste
+test/
+tests/

@@ -106,6 +106,87 @@ class ProductModel extends Connect
         }
     }
 
+
+    public function listarPorNome(string $nome) : array
+    {
+        try{
+            $sql = "SELECT * FROM produtos WHERE nome LIKE :nome";
+            $stmt = $this->connection->prepare($sql);
+            $stmt->execute([':nome'=>"%$nome%"]);
+
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        }catch(PDOException $e){
+            return[];
+        }
+    }
+
+    public function filtrarPorCategoria(int $categoria_id): array
+    {
+        try {
+            $sql = "SELECT * FROM produtos WHERE categoria_id = :categoria_id";
+            $stmt = $this->connection->prepare($sql);
+            $stmt->execute([':categoria_id' => $categoria_id]);
+
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        } catch (PDOException $e) {
+            return [];
+        }
+    }
+
+    public function filtrarPorPreco(float $min, float $max): array
+    {
+        try {
+            $sql = "SELECT * FROM produtos 
+                    WHERE preco BETWEEN :min AND :max";
+
+            $stmt = $this->connection->prepare($sql);
+            $stmt->execute([
+                ':min' => $min,
+                ':max' => $max
+            ]);
+
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        } catch (PDOException $e) {
+            return [];
+        }
+    }
+
+    public function filtrarPorLocalizacao(string $local): array
+    {
+        try {
+            $sql = "SELECT p.*
+                    FROM produtos p
+                    JOIN agricultores a ON p.agricultor_id = a.id
+                    WHERE a.localizacao LIKE :local";
+
+            $stmt = $this->connection->prepare($sql);
+            $stmt->execute([':local' => "%$local%"]);
+
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        } catch (PDOException $e) {
+            return [];
+        }
+    }
+
+    public function filtrarDisponiveis(): array
+    {
+        try {
+            $sql = "SELECT * FROM produtos 
+                    WHERE quantidade_disponivel > 0";
+
+            $stmt = $this->connection->query($sql);
+
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        } catch (PDOException $e) {
+            return [];
+        }
+    }
+
     public function actualizarProduto(int $id, array $dados): array
     {
         try{
@@ -142,7 +223,7 @@ class ProductModel extends Connect
         try{
             $sql = "DELETE FROM produtos WHERE id = :id";
             $stmt = $this->connection->prepare($sql);
-            $stmt->execte([':id' => id]);
+            $stmt->execte([':id' => $id]);
 
             return['sucesso'=> true];
 

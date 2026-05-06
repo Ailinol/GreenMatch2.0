@@ -14,13 +14,15 @@
 
 ## 🌱 Visão Geral
 
-**GreenMatch** é uma plataforma web desenvolvida em PHP que conecta agricultores com potenciais compradores. O sistema permite que agricultores registem-se, criem perfis, e armazenom seus produtos com informações detalhadas como categoria, preço, quantidade, e se são orgânicos.
+**GreenMatch** é uma plataforma web desenvolvida em PHP que conecta agricultores com potenciais compradores. O sistema permite que agricultores e clientes registem-se, criem perfis, e gerenciem seus produtos com informações detalhadas como categoria, preço, quantidade, e se são orgânicos.
 
 ### Funcionalidades Principais:
-- ✅ Registro e autenticação de agricultores
+- ✅ Registro e autenticação de agricultores e clientes
 - ✅ Gestão de produtos agrícolas
 - ✅ Sistema de categorias de produtos
-- ✅ Localização via GPS dos agricultores
+- ✅ Localização via GPS dos agricultores e clientes
+- ✅ Filtros avançados de produtos (por nome, categoria, preço, localização)
+- ✅ Listagem de produtos disponíveis
 - ✅ API REST para integração
 - ✅ Validação de dados e segurança com Bcrypt
 - ✅ Transações de banco de dados
@@ -39,32 +41,32 @@ O projeto segue o padrão **MVC (Model-View-Controller)**:
                       ▼
 ┌─────────────────────────────────────────────────┐
 │         index.php (Roteador Principal)          │
-└─────────────────────┬───────────────────────────┘
-                      │
-        ┌─────────────┴─────────────┐
-        ▼                           ▼
-   ┌─────────────┐          ┌──────────────┐
-   │  Controller │          │  Controller  │
-   │   Farmer    │          │   Product    │
-   └──────┬──────┘          └──────┬───────┘
-          │                        │
-          ▼                        ▼
-   ┌─────────────┐          ┌──────────────┐
-   │    Model    │          │    Model     │
-   │   Farmer    │          │   Product    │
-   └──────┬──────┘          └──────┬───────┘
-          │                        │
-          └────────────┬───────────┘
-                       ▼
-          ┌──────────────────────────┐
-          │   Connection Class       │
-          │  (Connect.php - PDO)     │
-          └────────────┬─────────────┘
-                       ▼
-              ┌─────────────────┐
-              │  MySQL Database │
-              │   (greenmatch)  │
-              └─────────────────┘
+└────┬─────────────────────────────┬──────────────┘
+     │                             │
+  ┌──┴──┐ ┌────────┐ ┌──────────┐ │
+  ▼     ▼ ▼        ▼ ▼          ▼ ▼
+┌─────────────────────────────────────────┐
+│          CONTROLADORES                  │
+│  Farmer | Product | Client              │
+└─────────┬───────┬──────┬────────────────┘
+          │       │      │
+┌─────────┴───────┴──┐  │
+▼                   ▼  ▼
+┌──────────────────────────────┐
+│        MODELOS               │
+│ Farmer | Product | Client    │
+└──────────┬────────┬────────┬──┘
+           │        │        │
+           └────┬───┴────┬───┘
+                ▼        ▼
+    ┌──────────────────────────────┐
+    │   Connection Class (PDO)     │
+    └────────────┬─────────────────┘
+                 ▼
+        ┌─────────────────┐
+        │  MySQL Database │
+        │   (greenmatch)  │
+        └─────────────────┘
 ```
 
 ---
@@ -81,11 +83,13 @@ semestral_pw/
 │
 ├── controller/
 │   ├── farmerController.php           # Controlador para gestão de agricultores
-│   └── productController.php          # Controlador para gestão de produtos
+│   ├── productController.php          # Controlador para gestão de produtos
+│   └── clientController.php           # Controlador para gestão de clientes
 │
 ├── model/
 │   ├── farmerModel.php                # Modelo de dados para agricultores
-│   └── productModel.php               # Modelo de dados para produtos
+│   ├── productModel.php               # Modelo de dados para produtos
+│   └── clientModel.php                # Modelo de dados para clientes
 │
 ├── view/
 │   ├── createFarmer.php               # Formulário de registro de agricultor
@@ -268,7 +272,52 @@ GET /productController.php?action=buscar&id=1
 
 ---
 
-#### 4. Atualizar Produto (PUT)
+#### 4. Filtrar Produtos por Nome (GET)
+```
+GET /productController.php?action=buscarPorNome&nome=Tomate
+```
+
+**Resposta (200):** Retorna array de produtos contendo o nome pesquisado
+
+---
+
+#### 5. Filtrar Produtos por Categoria (GET)
+```
+GET /productController.php?action=filtrarCategoria&categoria_id=1
+```
+
+**Resposta (200):** Retorna array de produtos da categoria especificada
+
+---
+
+#### 6. Filtrar Produtos por Faixa de Preço (GET)
+```
+GET /productController.php?action=filtrarPreco&min=1.00&max=5.00
+```
+
+**Resposta (200):** Retorna produtos com preço entre min e max
+
+---
+
+#### 7. Filtrar Produtos por Localização (GET)
+```
+GET /productController.php?action=filtrarLocalizacao&local=Gaza
+```
+
+**Resposta (200):** Retorna produtos de agricultores da localização especificada
+
+---
+
+#### 8. Listar Produtos Disponíveis (GET)
+```
+GET /productController.php?action=disponiveis
+```
+
+**Resposta (200):** Retorna apenas produtos com quantidade_disponível > 0
+
+---
+
+#### 9. Atualizar Produto (PUT)
 ```
 PUT /productController.php?action=atualizar&id=1
 ```
@@ -297,7 +346,7 @@ PUT /productController.php?action=atualizar&id=1
 
 ---
 
-#### 5. Deletar Produto (DELETE)
+#### 10. Deletar Produto (DELETE)
 ```
 DELETE /productController.php?action=deletar&id=1
 ```
